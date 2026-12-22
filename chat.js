@@ -266,6 +266,19 @@ var MUM = (function () {
     actions: ['call', 'talk']
   };
 
+  /* 초등학교 입학 전 아이가 레벨테스트·예약을 물을 때 (2026-12-22 원장 확인) */
+  var PRESCHOOL = {
+    id: 'preschool',
+    a: '초등학교 입학 전 아이는 <b>레벨테스트 없이 전화 상담</b>으로 안내해 드려요. <b>02-3427-2045</b>로 문의해 주세요.',
+    actions: ['call']
+  };
+  /* 초등 2학년 이상·중고등이 같이 적혀 있으면 해당하지 않습니다. */
+  function isPreschoolTest(t) {
+    return /(^|[^0-9])[5-7]?[5-7](세|살)|(다섯|여섯|일곱)살|예비초(?!(등(학교|학생)?)?[2-6])|유치(?!원(을|를)?(나왔|나온|졸업|출신|다녔))|미취학|초등(학교)?(입학|들어가기)전/.test(t) &&
+      /테스트|레테|예약/.test(t) &&
+      !/초등?[2-6]|[2-6]학년|초등학생|중학|중등|예비중|중[1-3]|고등|고[1-3]/.test(t.replace(/예비초등학생/g, ''));
+  }
+
   function norm(s) {
     return String(s || '').toLowerCase().replace(/[\s?!.,~·'"“”‘’()\-]/g, '');
   }
@@ -275,6 +288,7 @@ var MUM = (function () {
   function answerOne(text) {
     var t = norm(text), best = null, bestScore = 0;
     if (!t) return FALLBACK;
+    if (isPreschoolTest(t)) return PRESCHOOL;
     FAQ.forEach(function (f) {
       var score = 0;
       f.keys.forEach(function (k) { if (has(t, k[0])) score += k[1]; });
@@ -290,6 +304,9 @@ var MUM = (function () {
       var f = answerOne(part);
       if (f !== FALLBACK && f.id !== 'greeting' && found.indexOf(f) === -1) found.push(f);
     });
+    if (isPreschoolTest(norm(text))) {
+      found = [PRESCHOOL].concat(found.filter(function (f) { return f !== PRESCHOOL && f.id !== 'target' && f.actions.indexOf('talk') === -1; }));
+    }
     if (found.length < 2) return answerOne(text);
     found = found.slice(0, 3);
     var actions = [];
