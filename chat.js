@@ -254,7 +254,7 @@ var MUM = (function () {
   /* "셔틀 있나요? 숙제는요?"처럼 여러 개를 한 번에 물으면 나눠서 찾고 답을 이어 붙입니다(최대 3개). */
   function answer(text) {
     var found = [];
-    String(text || '').split(/[?!.,\n]+|그리고|이랑|랑\s|하고\s|와\s|과\s|\s및\s/).forEach(function (part) {
+    String(text || '').split(/[?!.,\n]+|그리고|이고\s|이랑|랑\s|하고\s|와\s|과\s|\s및\s/).forEach(function (part) {
       var f = answerOne(part);
       if (f !== FALLBACK && f.id !== 'greeting' && found.indexOf(f) === -1) found.push(f);
     });

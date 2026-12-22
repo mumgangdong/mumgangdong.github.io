@@ -104,11 +104,22 @@
     lastFocus = document.activeElement;
     cw.hidden = false; bg.classList.add('on'); $('fab').style.display = 'none';
     if (!isPhone()) $('q').focus();
+    fitChat();
     log.scrollTop = log.scrollHeight;
   }
+  /* 휴대폰 자판이 올라오면 질문 창을 자판 위에 맞추고 마지막 답을 보여 줍니다. */
+  var vv = window.visualViewport;
+  function fitChat() {
+    var kb = vv && isPhone() && !cw.hidden && vv.scale < 1.05 ? document.documentElement.clientHeight - vv.height - vv.offsetTop : 0;
+    var up = kb > 80;
+    cw.style.bottom = up ? kb + 'px' : '';
+    cw.style.height = up ? vv.height - 8 + 'px' : '';
+  }
+  function onView() { fitChat(); log.scrollTop = log.scrollHeight; }
+  if (vv) { vv.addEventListener('resize', onView); vv.addEventListener('scroll', fitChat); }
   function closeChat() {
     if (cw.hidden) return;
-    cw.hidden = true; bg.classList.remove('on'); $('fab').style.display = '';
+    cw.hidden = true; fitChat(); bg.classList.remove('on'); $('fab').style.display = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   all('.js-chat').forEach(function (b) { b.addEventListener('click', openChat); });
